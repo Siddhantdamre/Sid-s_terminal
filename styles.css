@@ -188,3 +188,13 @@ body {
         margin-top: 0.8em;
     }
 }
+
+#output { overflow-y: auto; min-height: 0; }
+#output:focus-visible { outline: 1px dotted #b366ff; }
+.cmd { font: inherit; color: #00ff00; background: none; border: 1px solid #4d0080; border-radius: 4px; padding: 0 0.4em; cursor: pointer; text-align: left; }
+.cmd:hover, .cmd:focus-visible { border-color: #7FFF00; outline: none; }
+#input-container[hidden] { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 480px) { #terminal { height: calc(100dvh - 2em); max-height: none; } .cmd { padding: 0.25em 0.5em; margin: 0.15em 0; } }
+@media (prefers-reduced-motion: reduce) { body, #terminal, #terminal-input { animation: none; } }
+#output { scrollbar-width: thin; scrollbar-color: #8A2BE2 #2a004f; position: relative; }

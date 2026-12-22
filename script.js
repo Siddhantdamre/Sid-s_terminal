@@ -1,15 +1,8 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const output = document.getElementById("output");
-    const input = document.getElementById("terminal-input");
-    const promptSpan = document.querySelector(".prompt");
+import { PROJECTS, EARLIER } from "./projects.mjs";
+import { RUNNERS, execute } from "./runners.mjs";
+import { COMMANDS, parse, suggest, complete } from "./commands.mjs";
 
-    const commandHistory = [];
-    let historyIndex = -1;
-
-    let currentUser = "Siddhant";
-    let currentContext = "portfolio";
-
-    const mooArt = `
+const BANNER = `
       ____  _   _ _____ ____ ____  _  __
      |  _ \\| | | | ____/ ___/ ___|| |/ /
      | | | | | | |  _| \\___ \\___ \\| ' / 
@@ -19,8 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     Siddhant Damre
     Full Stack Developer and competitive programmer
     `;
-
-    const asciiPicture = `
+const PICTURE = `
       .-''''-.
      /        \\
     |          |
@@ -30,21 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
      \\        /
       '-.__.-'
     `;
-
-    const updatePrompt = () => {
-        promptSpan.textContent = `${currentUser}@${currentContext}:~$`;
-    };
-
-    const commands = {
-        start: () => {
-            currentContext = "home";
-            updatePrompt();
-            return mooArt + "\n" + asciiPicture + "\nType 'list' to see available commands.";
-        },
-        showAbout: () => {
-            currentContext = "about";
-            updatePrompt();
-            return `
+const ABOUT = `
 About Me
 Who am I?
 I am a Full Stack Developer. Currently pursuing my B.Tech in Computer Science and Engineering at SRM Institute of Science and Technology, I have a strong foundation in engineering principles and a deep curiosity for emerging technologies. I am a quick learner, actively seeking opportunities to grow through real-world applications and innovative challenges. From web development to quantum computing, I thrive on building impactful solutions that blend creativity with code.
@@ -63,105 +41,7 @@ Some of my accomplishments include winning hackathons, completing projects, and 
 
 That’s the gist of who I am—part code wizard, part snack enthusiast, and full-time internet explorer (not the browser, though). If you’re still reading this, congrats—you’ve unlocked the secret level of my life story! Do check out my previous works and resume to see what I’ve been up to. Now, let’s connect and create something amazing… or at least trade bad tech jokes. Your call!
 `;
-        },
-
-        viewProjects: () => {
-            currentContext = "projects";
-            updatePrompt();
-            const combinedProjectsContent = `
-Projects
---------
-Some of my top projects are listed below.....
-
-    1.  Mental Health Support Platform
-Description: A mental well-being platform featuring mood tracking, and mental health resources.
-Technologies: MEAN Stack
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Mental health</a><br>
-    2.  Stock Market Dashboard
-Description: A full-featured stock analysis tool with technical indicators (MACD, Aroon, Supertrend, RSI), buy/sell signals, profit/loss, risk management, and historical charts for NIFTY 100.
-Technologies: Streamlit, yFinance, pandas-ta, Plotly, Flask (in future), React (frontend plan)
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Stock market dashboard</a><br>
-    3.  Tax Invoice Software
-Description: A PHP & MySQL-powered invoice management system with login, client management, and company details modules.
-Technologies: PHP, MySQL, HTML, CSS
-    4.  Encrypted Chat Application
-Description: A secure chat application using Django Channels, AES encryption, FrodoKEM, and XMSS for quantum-resistant communication.
-Technologies: Django, WebSockets, Python, Cryptography
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Encrypted chat application</a><br>
-    5.  Bio Pellet Plant Locator
-Description: A MERN stack web app to locate bio pellet plants using pincode search, integrated with PayPal payments and map services.
-Technologies: MongoDB, Express.js, React.js, Node.js
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">plant locator</a><br>
-    6.  Flash Card Generator
-Description: A study tool to generate customizable flashcards for quick revision and spaced repetition learning.
-Technologies: MongoDB, Express.js, React.js, Node.js
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Flash Card Generator</a><br>
-    7.  Air Quality Management System (IoT)
-Description: An IoT-based model to monitor air pollution with real-time data and alert systems for hazardous environments.
-Technologies: IoT Sensors, Python, Embedded Systems
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Air Quality Management</a><br>
-    8.  Background Remover Tool
-Description: A web tool to remove image backgrounds using ML/CV techniques, wrapped in a clean MERN stack interface.
-Technologies: MongoDB, Express.js, React.js, Node.js
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Background remover</a><br>
-    9. Net.AI – Network Security & Performance Optimization<br>
-Description: A real-time intelligent system that analyzes network traffic using machine learning to detect anomalies, potential threats, and optimize overall network performance.<br>
-Technologies: Python, Machine Learning, Network Security, Data Analysis<br>
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Net.AI</a><br><br>
-    10. LunarLand – Deep Reinforcement Learning Agent<br>
-Description: An AI agent built using deep reinforcement learning to autonomously land a spacecraft in a simulated lunar environment, improving landing accuracy through reward-based learning.<br>
-Technologies: Python, TensorFlow, Reinforcement Learning, OpenAI Gym<br>
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">LunarLand</a><br><br>
-    11. Water.DRIE – Predictive Water Level Analysis<br>
-Description: A time-series forecasting system that predicts water body levels and drought conditions, providing real-time monitoring and data-driven insights through visual dashboards.<br>
-Technologies: Python, Machine Learning, Time Series Analysis, Data Visualization<br>
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">Water.DRIE</a><br><br>
-    12. BioPellet Plant Website<br>
-Description: A full-stack web application developed for a bio-pellet manufacturing plant, featuring responsive design, smooth content integration, and scalable architecture.<br>
-Technologies: React.js, Node.js, JavaScript, HTML, CSS<br>
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">BioPellet Plant Website</a><br><br>`;
-            return Promise.resolve(combinedProjectsContent);
-        },
-
-        project: () => {
-            return commands.viewProjects();
-        },
-
-        getResume: () => {
-            currentContext = "resume";
-            updatePrompt();
-            const resumeContent = `
-Resume:
--------
-<a href="Resume1.pdf" target="_blank" style="color:#00ff00; text-decoration: underline;">View my resume here</a>
-`;
-            return Promise.resolve(resumeContent);
-        },
-        contactMe: () => {
-            currentContext = "contact";
-            updatePrompt();
-            return `
-Contact Me:
------------
-LinkedIn: <a href="https://www.linkedin.com/in/siddhant-damre-4327b7371" target="_blank" style="color:#00ff00; text-decoration: underline;">https://www.linkedin.com/in/siddhant-damre-4327b7371</a><br>
-GitHub: <a href="https://github.com/Siddhantdamre" target="_blank" style="color:#00ff00; text-decoration: underline;">https://github.com/Siddhantdamre</a><br>
-Instagram: <a href="https://www.instagram.com/siddh_antdamre/" target="_blank" style="color:#00ff00; text-decoration: underline;">https://www.instagram.com/siddh_antdamre</a><br>
-Email: <a href="mailto:siddhantdamre11@gmail.com" target="_blank" style="color:#00ff00; text-decoration: underline;">siddhantdamre11@gmail.com</a><br>
-`;
-        },
-        clearConsole: () => {
-            output.innerHTML = '';
-            currentContext = "portfolio";
-            updatePrompt();
-            return '';
-        },
-        showTime: () => {
-            return new Date().toString();
-        },
-        getSkills: () => {
-            currentContext = "skills";
-            updatePrompt();
-            const skillsContent = `
+const SKILLS = `
 Skills:
 -------
 - Programming Languages: Python, C, C++, Java, JavaScript
@@ -172,181 +52,110 @@ Skills:
 - Cloud Platforms: AWS, Google Cloud
 - Multimedia: Adobe Photoshop, After Effects, Fl Studio
 `;
-            return Promise.resolve(skillsContent);
-        },
-        terminateSession: () => {
-            currentContext = "exit";
-            updatePrompt();
-            return 'Are you sure you want to exit? (y/n)';
-        },
-        list: () => {
-            currentContext = "commands";
-            updatePrompt();
-            return `
-Available Commands:
--------------------
-start           - Initialize the portfolio interface
-showAbout       - Learn more about me
-getResume       - View my resume
-viewProjects    - View a list of all my projects
-getSkills       - Display my technical skills
-clearConsole    - Clear the terminal output
-contactMe       - Get in touch with me
-showTime        - Display current date and time
-whoAmI          - Display user identity information
-list            - Show this list of available commands
-terminateSession - Exit the terminal
-`;
-        },
-        whoAmI: () => {
-            return "Portfolio@viewer";
-        }
-    };
 
-    updatePrompt();
+const $ = (id) => document.getElementById(id);
+const output = $("output"), input = $("terminal-input"), prompt = document.querySelector(".prompt"), terminal = $("terminal");
+const history = [];
+let position = 0, context = "portfolio", confirmingExit = false, printing = null;
 
-    window.addEventListener("touchstart", () => {
-        input.focus();
-    });
+// Output is built from strings and {text, href} or {text, cmd} parts, never from HTML.
+const link = (text, href) => ({ text, href }), chip = (cmd) => ({ text: cmd, cmd });
+function node(part) {
+  if (typeof part === "string") return document.createTextNode(part);
+  if (part.href) { const a = document.createElement("a"); a.href = part.href; a.textContent = part.text; if (!part.href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; } return a; }
+  const b = document.createElement("button"); b.type = "button"; b.className = "cmd"; b.textContent = part.text; b.onclick = () => submit(part.cmd); return b;
+}
+// Follow new output, but stop once the command that produced it reaches the top,
+// so a long answer is read from its beginning.
+let echo = null;
+const scroll = () => { output.scrollTop = Math.min(output.scrollHeight, echo ? echo.offsetTop - output.offsetTop : Infinity); };
+const print = (...parts) => { output.append(...parts.map(node)); scroll(); };
 
-    let exitConfirmation = false;
-    let isTyping = false;
-    let stopTyping = false;
-
-    async function typeText(html, callback) {
-        if (isTyping) return;
-        isTyping = true;
-        stopTyping = false;
-
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html.replace(/\n/g, '<br>');
-        const nodes = Array.from(tempDiv.childNodes);
-
-        for (let node of nodes) {
-            if (stopTyping) break;
-
-            if (node.nodeType === Node.TEXT_NODE) {
-                const text = node.textContent;
-                let span = document.createElement('span');
-                output.appendChild(span);
-                for (let char of text) {
-                    if (stopTyping) break;
-                    span.textContent += char;
-                    await new Promise(r => setTimeout(r, 10));
-                }
-
-                output.scrollTo({ top: output.scrollHeight, behavior: 'smooth' });
-
-            } else {
-                output.appendChild(node.cloneNode(true));
-
-                output.scrollTo({ top: output.scrollHeight, behavior: 'smooth' });
-            }
-        }
-
-        isTyping = false;
-        if (callback && !stopTyping) callback();
+// Types text out quickly; any key, or a reduced-motion setting, shows it at once.
+async function type(parts) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return print(...parts, "\n");
+  const job = (printing = { skip: false });
+  for (const part of parts) {
+    if (typeof part !== "string" || job.skip) { print(part); continue; }
+    const target = output.appendChild(document.createTextNode(""));
+    for (let i = 0; i < part.length; i += 12) {
+      if (job.skip) { target.data += part.slice(i); break; }
+      target.data += part.slice(i, i + 12); scroll();
+      await new Promise((r) => setTimeout(r, 8));
     }
+  }
+  print("\n"); printing = null;
+}
 
-    output.addEventListener("click", (event) => {
-        const anchor = event.target.closest('a');
-        if (anchor && anchor.href) {
-            event.preventDefault();
-            window.open(anchor.href, '_blank');
-        }
-    });
+const find = (key) => PROJECTS.find((p) => p.key === key?.toLowerCase());
+const VIEWS = {
+  start: () => [BANNER, "\n", PICTURE, "\nTry ", chip("projects"), " or ", chip("run sensors 61 62 118 60"), "\n"],
+  about: () => [ABOUT],
+  projects: () => ["\nProjects\n--------\n", ...PROJECTS.flatMap((p) => [`\n${p.name}\n  ${p.finding}\n  `, link("code", p.repo), ...(p.demo ? ["  ", link("live demo", p.demo)] : []), "\n"]), "\nRun four of them here: ", chip("run"), "   Older projects: ", chip("earlier"), "\n"],
+  earlier: () => ["\nEarlier projects\n----------------\n", ...EARLIER.flatMap((p) => [`\n${p.name}\n  ${p.about}\n  Technologies: ${p.tech}\n`, ...(p.link ? ["  ", link("code", p.link), "\n"] : [])])],
+  resume: () => ["\n", link("Open my resume (PDF)", "Resume1.pdf"), "\n"],
+  skills: () => [SKILLS],
+  contact: () => ["\nLinkedIn:  ", link("siddhant-damre-4327b7371", "https://www.linkedin.com/in/siddhant-damre-4327b7371"), "\nGitHub:    ", link("Siddhantdamre", "https://github.com/Siddhantdamre"), "\nInstagram: ", link("siddh_antdamre", "https://www.instagram.com/siddh_antdamre/"), "\nEmail:     ", link("siddhantdamre11@gmail.com", "mailto:siddhantdamre11@gmail.com"), "\n"],
+  time: () => [new Date().toString(), "\n"],
+  whoami: () => ["Portfolio@viewer\n"],
+  help: () => ["\n", ...[["projects", "what I built and what I found"], ["run", "run a project's engine in this terminal"], ["open <name>", "open a project's demo, for example: open holup"], ["about", "who I am"], ["skills", "languages and tools"], ["resume", "my resume (PDF)"], ["contact", "email, LinkedIn, GitHub"], ["earlier", "older projects"], ["time", "date and time"], ["whoami", "who you are"], ["clear", "clear the screen"], ["exit", "end the session"]].flatMap(([c, d]) => [c.includes("<") ? c : chip(c), `${" ".repeat(Math.max(1, 14 - c.length))}${d}\n`]), "\nTab completes, up and down recall earlier commands.\n"],
+  run: () => ["\nEach of these downloads the project's engine from its live site and runs it in your browser.\n", ...Object.values(RUNNERS).flatMap((r) => ["\n", chip(r.example), `\n  ${r.about}\n`])],
+};
 
-    const processCommand = (input) => {
-        if (exitConfirmation) {
-            if (input.toLowerCase() === 'y') {
-                output.innerHTML = 'Thank you for visiting my Portfolio Website.\n~Siddhant Damre\nSession terminated. Please reload to interact but you may lose your progress.';
-                input.style.display = 'none';
-                return '';
-            } else if (input.toLowerCase() === 'n') {
-                exitConfirmation = false;
-                currentContext = "portfolio";
-                updatePrompt();
-                return 'Exit cancelled. You may continue.';
-            } else {
-                return 'Please enter y or n.';
-            }
-        }
+async function answer(line) {
+  if (confirmingExit) {
+    const reply = line.toLowerCase();
+    if (reply === "y") { output.replaceChildren(); $("input-container").hidden = true; return ["Thank you for visiting my Portfolio Website.\n~Siddhant Damre\nSession terminated. Reload the page to start again.\n"]; }
+    if (reply !== "n") return ["Please enter y or n.\n"];
+    confirmingExit = false; context = "portfolio"; return ["Exit cancelled. You may continue.\n"];
+  }
+  const { word, name, args } = parse(line);
+  if (!word) return [];
+  if (!name) { const s = suggest(word, COMMANDS); return [`Command not found: ${word}\n`, ...(s ? ["Did you mean ", chip(s), "?\n"] : ["Type ", chip("help"), " for the list.\n"])]; }
+  if (name === "clear") { output.replaceChildren(); context = "portfolio"; return []; }
+  if (name === "exit") { confirmingExit = true; context = "exit"; return ["Are you sure you want to exit? (y/n)\n"]; }
+  if (name === "open") {
+    const p = find(args[0]);
+    if (!p) return [`Names: ${PROJECTS.map((x) => x.key).join(", ")}\n`];
+    return [`${p.name}: `, link(p.demo ? "open the live demo" : "open the code", p.demo ?? p.repo), "\n"];
+  }
+  if (name === "run" && args.length) {
+    const key = args[0].toLowerCase(), runner = Object.hasOwn(RUNNERS, key) ? RUNNERS[key] : null;
+    if (!runner) return [`Nothing called "${args[0]}" to run. Type `, chip("run"), " for the list.\n"];
+    context = key; print(`Loading ${runner.module} ...\n`);
+    try { const p = find(runner.project); return [await execute(key, args.slice(1)), "\n", link("Code", p.repo), "  ", link("Full demo", p.demo), "\n"]; }
+    catch (error) { return [`Could not run it: ${error.message}\n`]; }
+  }
+  context = name; return VIEWS[name]();
+}
 
-        const parts = input.split(' ');
-        const command = parts[0];
-        const args = parts.slice(1);
+let busy = false;
+async function submit(line) {
+  if (busy) { if (printing) printing.skip = true; return; }
+  busy = true;
+  const text = line.trim();
+  if (text) history.push(text);
+  position = history.length;
+  echo = output.appendChild(document.createElement("span"));
+  echo.textContent = `${prompt.textContent} ${text}\n`; scroll();
+  input.value = "";
+  try { await type(await answer(text)); }
+  finally { busy = false; prompt.textContent = `Siddhant@${context}:~$`; input.focus({ preventScroll: true }); }
+}
 
-        if (command === 'terminateSession') {
-            exitConfirmation = true;
-            return commands.terminateSession();
-        }
-
-        if (commands[command]) {
-            return commands[command](args);
-        } else {
-            return `Command not found: ${command}\nType "list" for a list of available commands.`;
-        }
-    };
-
-    input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-            const command = input.value.trim();
-            if (command) {
-                commandHistory.push(command);
-                historyIndex = commandHistory.length;
-            }
-            output.innerHTML += `${currentUser}@${currentContext}:~$ ${command}\n`;
-            input.value = "";
-            input.disabled = true;
-            const response = processCommand(command);
-            if (response instanceof Promise) {
-                response.then(res => typeText(res + "\n", () => {
-                    input.disabled = false;
-                    input.focus();
-                }));
-            } else {
-                typeText(response + "\n", () => {
-                    input.disabled = false;
-                    input.focus();
-                });
-            }
-        } else if (e.key === "ArrowUp") {
-            if (historyIndex > 0) {
-                historyIndex--;
-                input.value = commandHistory[historyIndex];
-            }
-        } else if (e.key === "ArrowDown") {
-            if (historyIndex < commandHistory.length - 1) {
-                historyIndex++;
-                input.value = commandHistory[historyIndex];
-            } else {
-                historyIndex = commandHistory.length;
-                input.value = '';
-            }
-        }
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "c" && e.ctrlKey) {
-            if (isTyping) {
-                stopTyping = true;
-                output.innerHTML += '^C\n';
-                input.disabled = false;
-                input.value = '';
-                input.focus();
-                e.preventDefault();
-            }
-        }
-    });
-
-    function openLink(event, url) {
-        event.preventDefault();
-        if (url.startsWith('mailto:')) {
-            window.location.href = url;
-        } else {
-            window.open(url, '_blank');
-        }
-    }
-
-    typeText("Welcome to Siddhant's Terminal Portfolio!\nType 'list' to get started.\n");
+const names = { open: PROJECTS.map((p) => p.key), run: Object.keys(RUNNERS) };
+document.addEventListener("keydown", (e) => { if (printing && !["Shift", "Control", "Alt", "Meta"].includes(e.key)) printing.skip = true; });
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") submit(input.value);
+  else if (e.key === "Tab" && input.value.trim()) { e.preventDefault(); input.value = complete(input.value, names); }
+  else if (e.key === "ArrowUp" && position > 0) { e.preventDefault(); input.value = history[--position]; }
+  else if (e.key === "ArrowDown") { position = Math.min(history.length, position + 1); input.value = history[position] ?? ""; }
 });
+// Clicking empty space focuses the input, unless the visitor is selecting text.
+terminal.addEventListener("click", (e) => { if (!e.target.closest("a,button") && !String(getSelection())) input.focus({ preventScroll: true }); });
+
+prompt.textContent = "Siddhant@portfolio:~$";
+await type(["Welcome to Siddhant's Terminal Portfolio!\nI build AI systems and measure where they fail quietly.\n\n", chip("projects"), "  ", chip("run"), "  ", chip("about"), "  ", chip("resume"), "  ", chip("contact"), "  ", chip("help"), "\n"]);
+// Shareable links: ?cmd=run+sensors+61+62+118+60
+const wanted = new URLSearchParams(location.search).get("cmd");
+if (wanted) submit(wanted.slice(0, 200));
