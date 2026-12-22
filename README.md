@@ -1,64 +1,39 @@
-# Sid-s_terminal - Terminal Portfolio
+# Sid's terminal
 
-[![Live Site](https://img.shields.io/badge/Live_Site-open-2DA44E?style=for-the-badge&logo=githubpages)](https://siddhantdamre.github.io/Sid-s_terminal/)
-[![Portfolio Guide](https://img.shields.io/badge/Portfolio-context-0969DA?style=for-the-badge&logo=github)](https://github.com/Siddhantdamre/Siddhantdamre/blob/main/PORTFOLIO.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+My portfolio as a terminal. It does more than list projects: **it runs them.** Type `run sensors 61 62 118 60` and the page downloads the engine from my sensor-diagnostics project's live site, runs it in your browser and prints the verdict.
 
-Sid-s_terminal is a terminal-style personal portfolio website. It gives the GitHub profile a lightweight, memorable website surface where visitors can explore projects, resume links, and contact information through an interactive command-line inspired UI.
+**[Open the terminal](https://siddhantdamre.github.io/Sid-s_terminal/)**, or jump straight to a command:
 
-## Recruiter Quick Look
+| Link | What happens |
+|---|---|
+| [`run sensors 61 62 118 60`](https://siddhantdamre.github.io/Sid-s_terminal/?cmd=run+sensors+61+62+118+60) | Three sensors agree and one does not: act, or check a sensor first? ([DEIC](https://github.com/Siddhantdamre/Wait-a-minute...who-are-you)) |
+| [`run witness ...`](https://siddhantdamre.github.io/Sid-s_terminal/?cmd=run+witness+tall+man,+maybe+a+beard,+short+brown+hair) | Splits a witness description into stated, unsure and never mentioned ([sketchAI](https://github.com/Siddhantdamre/sketchAI)) |
+| [`run water 7`](https://siddhantdamre.github.io/Sid-s_terminal/?cmd=run+water+7) | Simulates a week of faulty water sensors under two alert policies ([clearWattson](https://github.com/Siddhantdamre/clearWattson)) |
+| [`run attacks 3`](https://siddhantdamre.github.io/Sid-s_terminal/?cmd=run+attacks+3) | Hides network attacks in simulated traffic and compares four detectors ([Net.AI](https://github.com/Siddhantdamre/Net.AI)) |
+| [`projects`](https://siddhantdamre.github.io/Sid-s_terminal/?cmd=projects) | Twelve projects, one finding each, with code and demo links |
 
-| What to check | Why it matters |
-| --- | --- |
-| [Live site](https://siddhantdamre.github.io/Sid-s_terminal/) | Fastest public website link for the GitHub account. |
-| `index.html` | Static page structure and portfolio content. |
-| `script.js` | Terminal-style command interactions. |
-| `styles.css` | Visual design and responsive styling. |
-| `docs/DEMO_ROADMAP.md` | Plan to turn this into the main personal website hub. |
+Every command is also a button, so nobody has to type. Tab completes, arrow keys recall history, and the original command names (`showAbout`, `viewProjects`, ...) still work.
 
-## What It Does
+## How it works
 
-- Presents a personal portfolio through a terminal-inspired interface.
-- Provides a memorable static website that can be used as the GitHub profile website link.
-- Demonstrates lightweight HTML/CSS/JavaScript interaction design.
-- Can become the central launcher for the strongest AI/ML and product demos.
+The engines are not copied here. [`runners.mjs`](runners.mjs) imports each one from the project's own GitHub Pages site when you ask for it, so the terminal always runs the code that project currently ships. The cost is that a change in another repository can break a command here. A weekly CI job therefore runs every example against the live sites and checks every project link.
 
-## Project Structure
+What you type is parsed, never evaluated, and output is added as text rather than HTML, so `?cmd=` links cannot inject anything.
 
-```text
-Sid-s_terminal/
-|-- index.html      # Main page
-|-- script.js       # Terminal commands and interactions
-|-- styles.css      # Visual styling
-|-- Resume1.pdf     # Resume artifact
-|-- docs/           # Demo roadmap and improvement notes
-```
-
-## Run Locally
-
-Because this is a static site, you can open `index.html` directly or serve the folder locally:
+## Run it locally
 
 ```bash
-python -m http.server 8080
+python -m http.server 8080   # then open http://localhost:8080
+npm test                     # command parsing and argument checks
+npm run check:live           # runs all four engines from their live sites
 ```
 
-Then open:
+A local server is needed because browsers do not load ES modules from `file://`. The site itself has no dependencies and no build step.
 
-```text
-http://localhost:8080
-```
+## Limits
 
-## Current Demo State
-
-The site is live through GitHub Pages. The highest-impact next step is to add commands like `projects`, `demo holup`, `demo kathakaar`, `skills`, `resume`, and `contact`, with direct links to the portfolio guide and top demos.
-
-## Roadmap
-
-- Add a `projects` command that lists the top 10 projects with live links.
-- Add project-specific commands such as `holup`, `deic`, `kathakaar`, and `sonish`.
-- Add mobile-friendly command suggestions.
-- Add a resume/download command and clear contact path.
-- Add visual polish while keeping the terminal concept fast and simple.
+- `run` needs a network connection, and `water` and `attacks` use simulated data.
+- The one-line findings in [`projects.mjs`](projects.mjs) are written by hand from each project's README. CI checks the links, not the wording.
 
 ## License
 
